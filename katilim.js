@@ -101,6 +101,7 @@
     getDeviceId(); // kodu sayfa açılır açılmaz oluştur
     const sel = $("#district");
     ISTANBUL_ILCELERI.forEach((i) => sel.add(new Option(i, i)));
+    sel.addEventListener("change", fillSchools);
 
     if (!window.sb) {
       showFatal("Uygulama henüz yapılandırılmamış (config.js dosyasına Supabase bilgileri girilmeli).");
@@ -149,6 +150,30 @@
     $("#form").classList.remove("hidden");
   }
 
+  // İlçe seçilince okul menüsünü o ilçenin okullarıyla doldur
+  const DIGER = "__diger__";
+  function fillSchools() {
+    const ilce = $("#district").value;
+    const sch = $("#school");
+    sch.innerHTML = "";
+    $("#schoolOther").classList.add("hidden");
+    $("#schoolOther").value = "";
+    if (!ilce) {
+      sch.add(new Option("Önce ilçe seçiniz…", ""));
+      sch.disabled = true;
+      return;
+    }
+    sch.add(new Option("Okul seçiniz…", ""));
+    ((window.OKULLAR || {})[ilce] || []).forEach(([kod, ad]) => sch.add(new Option(ad, ad)));
+    sch.add(new Option("— Listede yok (elle yazacağım) —", DIGER));
+    sch.disabled = false;
+  }
+  $("#school").addEventListener("change", (e) => {
+    const other = e.target.value === DIGER;
+    $("#schoolOther").classList.toggle("hidden", !other);
+    if (other) $("#schoolOther").focus();
+  });
+
   $("#phone").addEventListener("input", (e) => {
     e.target.value = formatPhoneInput(e.target.value);
   });
@@ -160,11 +185,12 @@
     const name = $("#fullName").value.trim().replace(/\s+/g, " ");
     const phoneDigits = $("#phone").value.replace(/\D/g, "");
     const district = $("#district").value;
-    const school = $("#school").value.trim();
+    const school = ($("#school").value === DIGER ? $("#schoolOther").value : $("#school").value).trim();
 
     if (name.length < 5 || !name.includes(" ")) return showFormMsg("Lütfen adınızı ve soyadınızı eksiksiz yazınız.");
     if (!/^05\d{9}$/.test(phoneDigits)) return showFormMsg("Lütfen geçerli bir cep telefonu numarası giriniz (05XX XXX XX XX).");
     if (!district) return showFormMsg("Lütfen okulunuzun bulunduğu ilçeyi seçiniz.");
+    if (!$("#school").value) return showFormMsg("Lütfen görev yaptığınız okulu seçiniz.");
     if (school.length < 3) return showFormMsg("Lütfen görev yaptığınız okulun adını yazınız.");
     if (!$("#kvkk").checked) return showFormMsg("Devam etmek için kişisel veri onay kutusunu işaretleyiniz.");
 

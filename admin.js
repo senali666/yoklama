@@ -9,7 +9,7 @@
   async function start() {
     if (!window.sb) {
       $("#loginView").classList.remove("hidden");
-      $("#loginMsg").textContent = "js/config.js dosyasına Supabase bilgilerini girmeniz gerekiyor.";
+      $("#loginMsg").textContent = "config.js dosyasına Supabase bilgilerini girmeniz gerekiyor.";
       $("#loginMsg").classList.remove("hidden");
       $("#loginBtn").disabled = true;
       return;
@@ -326,10 +326,14 @@
       if (/^[=+\-@]/.test(s)) s = "'" + s; // formül enjeksiyonunu engelle
       return '"' + s.replace(/"/g, '""') + '"';
     };
-    const head = ["Sıra", "Ad Soyad", "Telefon", "İlçe", "Okul", "Tarih", "Saat", "Mesafe (m)"];
+    const kodBul = (ilce, okul) => {
+      const r = ((window.OKULLAR || {})[ilce] || []).find((x) => x[1] === okul);
+      return r ? r[0] : "";
+    };
+    const head = ["Sıra", "Ad Soyad", "Telefon", "İlçe", "Kurum Kodu", "Okul", "Tarih", "Saat", "Mesafe (m)"];
     const lines = [head.map(cell).join(";")].concat(rows.map((r, i) => {
       const d = new Date(r.created_at);
-      return [i + 1, r.full_name, formatPhone(r.phone), r.district, r.school,
+      return [i + 1, r.full_name, formatPhone(r.phone), r.district, kodBul(r.district, r.school), r.school,
         d.toLocaleDateString("tr-TR"), d.toLocaleTimeString("tr-TR"),
         r.distance_m != null ? Math.round(r.distance_m) : ""].map(cell).join(";");
     }));

@@ -53,7 +53,11 @@
       </select>
 
       <label for="school">Görev Yaptığı Okul <span class="req">*</span></label>
-      <input id="school" type="text" maxlength="200" placeholder="Örn: … Mesleki ve Teknik Anadolu Lisesi" required>
+      <select id="school" required disabled>
+        <option value="">Önce ilçe seçiniz…</option>
+      </select>
+      <input id="schoolOther" type="text" maxlength="200" class="hidden" style="margin-top:8px"
+             placeholder="Okulunuzun / kurumunuzun tam adını yazınız">
 
       <label class="check">
         <input id="kvkk" type="checkbox" required>
@@ -86,6 +90,7 @@
   <script src="supabase.js"></script>
   <script src="config.js"></script>
   <script src="common.js"></script>
+  <script src="okullar.js"></script>
   <script src="katilim.js"></script>
 </body>
 </html>

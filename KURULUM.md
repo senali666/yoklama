@@ -15,7 +15,7 @@ Tamamen **ücretsiz** çalışır:
 
 ## Uygulamanın Özellikleri
 
-- **Katılımcı sayfası** (`index.html`): QR kod okutulunca açılır. Ad Soyad, Cep Telefonu, İlçe ve Okul bilgisi alınır.
+- **Katılımcı sayfası** (`index.html`): QR kod okutulunca açılır. Ad Soyad, Cep Telefonu, İlçe ve Okul bilgisi alınır. Okul, seçilen ilçenin okullarını listeleyen açılır menüden seçilir; listede olmayanlar için "Listede yok" seçeneğiyle elle yazılabilir.
 - **Konum kontrolü**: Katılımcının konumu alınır; toplantı yerine uzaklığı admin'in belirlediği mesafeden fazlaysa kayıt **reddedilir**.
 - **Tarih/saat kontrolü**: Yoklama yalnızca admin'in girdiği toplantı gününde (ve isteğe bağlı saat aralığında) alınır.
 - **Mükerrer kayıt engeli**: Aynı telefon numarası aynı toplantıya **bir kez** kayıt olabilir (`0532…`, `532…`, `+90 532…` aynı numara sayılır).
@@ -121,6 +121,7 @@ admin.html     Yönetim paneli
 style.css      Tasarım
 config.js      ← Supabase bilgileri ve başlık metni
 common.js      Ortak fonksiyonlar, İstanbul ilçeleri
+okullar.js     İlçelere göre okul listesi (kaynak: imza_tüm.xlsx) — okul eklemek/çıkarmak için düzenlenebilir
 katilim.js     Katılımcı sayfası işlemleri
 admin.js       Yönetim paneli işlemleri
 supabase.js    Supabase kütüphanesi
