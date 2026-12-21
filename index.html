@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toplantı Yoklaması</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <img class="logo" src="assets/logo-sol.png" alt="Logo" onerror="this.classList.add('logo-missing')">
+      <div class="titles">
+        <div class="t1" data-kurum-ust></div>
+        <div class="t2" data-kurum-alt></div>
+      </div>
+      <img class="logo" src="assets/logo-sag.png" alt="Logo" onerror="this.classList.add('logo-missing')">
+    </div>
+  </header>
+
+  <main>
+    <div id="loading" class="card">Toplantı bilgileri yükleniyor…</div>
+
+    <div id="fatal" class="card hidden">
+      <h2>Yoklama alınamıyor</h2>
+      <div id="fatalMsg" class="alert alert-err"></div>
+    </div>
+
+    <div id="meetingBox" class="card meeting-box hidden">
+      <div class="m-title" id="mTitle"></div>
+      <div class="m-meta">
+        <div id="mDate"></div>
+        <div id="mTime"></div>
+        <div id="mPlace"></div>
+      </div>
+      <div id="mNotice" class="alert alert-warn hidden"></div>
+    </div>
+
+    <form id="form" class="card hidden" novalidate autocomplete="on">
+      <h2>Katılım Yoklaması</h2>
+
+      <label for="fullName">Adı Soyadı <span class="req">*</span></label>
+      <input id="fullName" name="name" type="text" autocomplete="name" maxlength="100" required>
+
+      <label for="phone">Cep Telefonu <span class="req">*</span></label>
+      <input id="phone" name="tel" type="tel" inputmode="numeric" autocomplete="tel"
+             placeholder="05XX XXX XX XX" maxlength="17" required>
+      <div class="hint">Her telefon numarası ile yalnızca bir kez yoklama verilebilir.</div>
+
+      <label for="district">Okulun Bulunduğu İlçe <span class="req">*</span></label>
+      <select id="district" required>
+        <option value="">Seçiniz…</option>
+      </select>
+
+      <label for="school">Görev Yaptığı Okul <span class="req">*</span></label>
+      <input id="school" type="text" maxlength="200" placeholder="Örn: … Mesleki ve Teknik Anadolu Lisesi" required>
+
+      <label class="check">
+        <input id="kvkk" type="checkbox" required>
+        <span>Kişisel verilerimin (ad soyad, telefon, okul ve konum bilgisi) yalnızca bu toplantının
+          katılım takibi amacıyla işlenmesini kabul ediyorum.</span>
+      </label>
+
+      <div class="alert alert-warn" style="font-size:13.5px">
+        📍 Yoklama için <b>konum izni</b> gereklidir. "Yoklamaya Katıl" butonuna bastığınızda
+        tarayıcınızın sorduğu konum iznine <b>“İzin Ver”</b> deyiniz.
+      </div>
+
+      <div id="formMsg" class="alert alert-err hidden"></div>
+
+      <button id="submitBtn" type="submit" class="btn-primary">Yoklamaya Katıl</button>
+    </form>
+
+    <div id="success" class="card success hidden">
+      <div class="tick">✓</div>
+      <h2>Yoklamanız Alındı</h2>
+      <div class="who" id="sWho"></div>
+      <div id="sSchool"></div>
+      <div class="when" id="sWhen"></div>
+      <p class="hint" style="margin-top:16px">Bu sayfayı kapatabilirsiniz. Katılımınız için teşekkür ederiz.</p>
+    </div>
+  </main>
+
+  <footer><span data-kurum-ust></span> · <span data-kurum-alt></span></footer>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/katilim.js"></script>
+</body>
+</html>
