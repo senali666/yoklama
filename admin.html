@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yoklama Yönetim Paneli</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="inner">
-      <img class="logo" src="assets/logo-sol.png" alt="Logo" onerror="this.classList.add('logo-missing')">
+      <img class="logo" src="logo-sol.png" alt="Logo" onerror="this.classList.add('logo-missing')">
       <div class="titles">
         <div class="t1" data-kurum-ust></div>
         <div class="t2" data-kurum-alt></div>
         <div class="t2" style="font-size:13px;opacity:.8">Yoklama Yönetim Paneli</div>
       </div>
-      <img class="logo" src="assets/logo-sag.png" alt="Logo" onerror="this.classList.add('logo-missing')">
+      <img class="logo" src="logo-sag.png" alt="Logo" onerror="this.classList.add('logo-missing')">
     </div>
   </header>
 
@@ -156,12 +156,12 @@
   <!-- Yazdırılacak QR afişi -->
   <div id="printArea">
     <div class="p-logos">
-      <img class="logo" src="assets/logo-sol.png" alt="" onerror="this.classList.add('logo-missing')">
+      <img class="logo" src="logo-sol.png" alt="" onerror="this.classList.add('logo-missing')">
       <div>
         <div class="p-t1" data-kurum-ust></div>
         <div class="p-t2" data-kurum-alt></div>
       </div>
-      <img class="logo" src="assets/logo-sag.png" alt="" onerror="this.classList.add('logo-missing')">
+      <img class="logo" src="logo-sag.png" alt="" onerror="this.classList.add('logo-missing')">
     </div>
     <div class="p-title" id="pTitle"></div>
     <div class="p-date" id="pDate"></div>
@@ -169,10 +169,10 @@
     <div class="p-info">Yoklama için telefonunuzun kamerası ile QR kodu okutunuz.<br>Konum izni vermeniz gerekmektedir.</div>
   </div>
 
-  <script src="vendor/supabase.js"></script>
-  <script src="vendor/qrcode.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="supabase.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>
