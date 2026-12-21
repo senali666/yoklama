@@ -10,13 +10,12 @@
 <body>
   <header class="site-header">
     <div class="inner">
-      <img class="logo" src="logo-sol.png" alt="Logo" onerror="this.classList.add('logo-missing')">
+      <img class="banner" src="logo-sol.png" alt="İstanbul İl Milli Eğitim Müdürlüğü" onerror="document.documentElement.classList.add('no-banner')">
       <div class="titles">
         <div class="t1" data-kurum-ust></div>
         <div class="t2" data-kurum-alt></div>
         <div class="t2" style="font-size:13px;opacity:.8">Yoklama Yönetim Paneli</div>
       </div>
-      <img class="logo" src="logo-sag.png" alt="Logo" onerror="this.classList.add('logo-missing')">
     </div>
   </header>
 
@@ -155,13 +154,10 @@
 
   <!-- Yazdırılacak QR afişi -->
   <div id="printArea">
-    <div class="p-logos">
-      <img class="logo" src="logo-sol.png" alt="" onerror="this.classList.add('logo-missing')">
-      <div>
-        <div class="p-t1" data-kurum-ust></div>
-        <div class="p-t2" data-kurum-alt></div>
-      </div>
-      <img class="logo" src="logo-sag.png" alt="" onerror="this.classList.add('logo-missing')">
+    <div class="p-head">
+      <img class="p-banner" src="logo-sol.png" alt="">
+      <div class="p-t1" data-kurum-ust></div>
+      <div class="p-t2" data-kurum-alt></div>
     </div>
     <div class="p-title" id="pTitle"></div>
     <div class="p-date" id="pDate"></div>
