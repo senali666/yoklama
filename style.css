@@ -41,7 +41,10 @@ body {
 }
 .site-header .banner {
   display: block; width: auto; height: auto;
-  max-width: min(100%, 560px); max-height: 120px;
+  /* Banner boyutu: 1 = tam boy (560x120 px), 0.8 = %80 ... */
+  --banner-olcek: 0.8;
+  max-width: min(calc(100% * var(--banner-olcek)), calc(560px * var(--banner-olcek)));
+  max-height: calc(120px * var(--banner-olcek));
 }
 .site-header .titles { text-align: center; }
 .site-header .t1 { display: none; font-weight: 800; font-size: clamp(14px, 3.6vw, 22px); letter-spacing: .3px; }
@@ -155,7 +158,7 @@ tr:hover td { background: #fafbfd; }
   body { background: #fff; }
   body > *:not(#printArea) { display: none !important; }
   #printArea { display: block; text-align: center; padding: 10mm; }
-  #printArea .p-banner { display: block; margin: 0 auto; max-width: 150mm; max-height: 40mm; }
+  #printArea .p-banner { display: block; margin: 0 auto; max-width: 120mm; max-height: 32mm; }
   #printArea .p-t1 { display: none; font-size: 20pt; font-weight: 800; }
   .no-banner #printArea .p-banner { display: none; }
   .no-banner #printArea .p-t1 { display: block; }
