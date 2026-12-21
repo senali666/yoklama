@@ -30,6 +30,30 @@
 
   const storeKey = () => "yoklama_" + meeting.id;
 
+  // Cihaz kodu: bu tarayıcıya özel rastgele kod. Hem localStorage'da hem
+  // çerezde saklanır; sunucu aynı kodla ikinci kaydı reddeder.
+  function getDeviceId() {
+    const KEY = "yoklama_cihaz";
+    let id = null;
+    try { id = localStorage.getItem(KEY); } catch (e) { /* yok say */ }
+    if (!id) {
+      const m = document.cookie.match(/(?:^|;\s*)yoklama_cihaz=([A-Za-z0-9-]{16,64})/);
+      if (m) id = m[1];
+    }
+    if (!id) {
+      if (window.crypto && crypto.randomUUID) id = crypto.randomUUID();
+      else {
+        const a = new Uint8Array(16);
+        (window.crypto || window.msCrypto).getRandomValues(a);
+        id = Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+    }
+    try { localStorage.setItem(KEY, id); } catch (e) { /* yok say */ }
+    document.cookie = "yoklama_cihaz=" + id + ";max-age=" + 60 * 60 * 24 * 400 + ";path=/;SameSite=Lax" +
+      (location.protocol === "https:" ? ";Secure" : "");
+    return id;
+  }
+
   // Telefonu yazarken biçimlendir: 05XX XXX XX XX
   function formatPhoneInput(v) {
     let d = v.replace(/\D/g, "");
@@ -74,11 +98,12 @@
   }
 
   async function init() {
+    getDeviceId(); // kodu sayfa açılır açılmaz oluştur
     const sel = $("#district");
     ISTANBUL_ILCELERI.forEach((i) => sel.add(new Option(i, i)));
 
     if (!window.sb) {
-      showFatal("Uygulama henüz yapılandırılmamış (js/config.js dosyasına Supabase bilgileri girilmeli).");
+      showFatal("Uygulama henüz yapılandırılmamış (config.js dosyasına Supabase bilgileri girilmeli).");
       return;
     }
 
@@ -167,6 +192,7 @@
         p_lng: pos.coords.longitude,
         p_accuracy: pos.coords.accuracy,
         p_user_agent: navigator.userAgent,
+        p_device_id: getDeviceId(),
       });
 
       if (error) {
@@ -179,7 +205,7 @@
           msg += "\n\nTelefonunuzun konum hassasiyeti düşük görünüyor (±" + Math.round(pos.coords.accuracy) +
             " m). GPS'i açıp birkaç saniye bekledikten sonra tekrar deneyin.";
         }
-        showFormMsg(msg, data && data.code === "duplicate" ? "warn" : "err");
+        showFormMsg(msg, data && (data.code === "duplicate" || data.code === "device_used") ? "warn" : "err");
         return;
       }
 

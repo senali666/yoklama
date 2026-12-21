@@ -19,6 +19,7 @@ Tamamen **ücretsiz** çalışır:
 - **Konum kontrolü**: Katılımcının konumu alınır; toplantı yerine uzaklığı admin'in belirlediği mesafeden fazlaysa kayıt **reddedilir**.
 - **Tarih/saat kontrolü**: Yoklama yalnızca admin'in girdiği toplantı gününde (ve isteğe bağlı saat aralığında) alınır.
 - **Mükerrer kayıt engeli**: Aynı telefon numarası aynı toplantıya **bir kez** kayıt olabilir (`0532…`, `532…`, `+90 532…` aynı numara sayılır).
+- **Aynı cihazdan tek kayıt**: Her telefonun tarayıcısına otomatik bir cihaz kodu verilir; aynı cihazdan aynı toplantıya ikinci kişi kaydedilemez. *(Gizli sekme veya farklı tarayıcı ile atlatılabilir; sıradan “arkadaşımı da kaydedeyim” girişimlerini engeller.)*
 - Tüm kontroller **sunucu (veritabanı) tarafında** yapılır; sayfa kodu değiştirilerek atlatılamaz.
 - **Yönetim paneli** (`admin.html`): şifreli giriş, toplantı oluşturma (tarih, saat, konum, mesafe), QR kod (PNG indir / logolu afiş yazdır), canlı katılımcı listesi, arama, kayıt silme, **Excel (CSV) indirme**.
 
@@ -32,7 +33,7 @@ Tamamen **ücretsiz** çalışır:
    - *Database Password*: güçlü bir şifre (bir yere not edin)
    - *Region*: **Central EU (Frankfurt)** (Türkiye'ye en yakın)
    - Free plan → **Create new project** (1-2 dk sürer)
-3. Sol menü **SQL Editor** → **New query** → bu projedeki `supabase/schema.sql` dosyasının **tamamını** yapıştırın → **Run**. "Success" görmelisiniz.
+3. Sol menü **SQL Editor** → **New query** → bu projedeki `schema.sql` dosyasının **tamamını** yapıştırın → **Run**. "Success" görmelisiniz.
 4. **Yönetici kullanıcısını oluşturun**:
    - Sol menü **Authentication → Users → Add user → Create new user**
    - E-posta ve şifre girin, **Auto Confirm User** işaretli olsun → Create.
@@ -53,7 +54,7 @@ Tamamen **ücretsiz** çalışır:
 
 ## 2. ADIM – Ayar dosyasını doldurun
 
-`js/config.js` dosyasını açın ve iki satırı doldurun:
+`config.js` dosyasını açın ve iki satırı doldurun:
 
 ```js
 SUPABASE_URL: "https://abcdxyz.supabase.co",
@@ -62,13 +63,13 @@ SUPABASE_ANON_KEY: "eyJhbGciOi...",
 
 ## 3. ADIM – Logoları ekleyin
 
-`assets/` klasörüne `logo-sol.png` ve `logo-sag.png` adıyla iki logo koyun (bkz. `assets/README.txt`). Kurumun resmi logo dosyalarını kullanın.
+Diğer dosyaların yanına (aynı klasöre) `logo-sol.png` ve `logo-sag.png` adıyla iki logo koyun (bkz. `README.txt`). Kurumun resmi logo dosyalarını kullanın.
 
 ## 4. ADIM – Ücretsiz web yayını (GitHub Pages)
 
 1. <https://github.com> → üye olun → sağ üstte **+ → New repository**
    - Ad: `yoklama` · **Public** · Create repository
-2. Açılan sayfada **uploading an existing file** bağlantısına tıklayın → `yoklama` klasörünün **içindeki** tüm dosya ve klasörleri (index.html, admin.html, css, js, vendor, assets, supabase) sürükleyip bırakın → **Commit changes**.
+2. Açılan sayfada **uploading an existing file** bağlantısına tıklayın → `yoklama` klasörünün **içindeki tüm dosyaları** (index.html, admin.html, *.js, style.css, logolar…) seçip sürükleyip bırakın. Tüm dosyalar ana dizinde durur; klasör yoktur → **Commit changes**.
 3. Repository'de **Settings → Pages** → *Source*: **Deploy from a branch** → Branch: **main**, klasör **/(root)** → Save.
 4. 1-2 dakika sonra adresiniz hazır olur:
    - Katılımcı sayfası: `https://KULLANICIADINIZ.github.io/yoklama/`
@@ -103,6 +104,7 @@ SUPABASE_ANON_KEY: "eyJhbGciOi...",
 | "Toplantı alanının dışındasınız" ama kişi salonda | GPS sapması. Birkaç saniye bekleyip tekrar denesin ya da admin mesafeyi artırsın (örn. 300 → 500 m). |
 | Kişi yanlış bilgiyle kayıt oldu | Panelden kaydı **Sil**; kişi aynı numarayla tekrar kayıt olabilir. |
 | "Bu telefon numarası ile daha önce kayıt yapılmıştır" | Mükerrer giriş engeli; numara zaten listede. |
+| "Bu cihazdan daha önce yoklama kaydı yapılmıştır" | Aynı telefondan ikinci kişi kaydedilmeye çalışılıyor. Kişi kendi telefonunu kullanmalı; telefonu yoksa admin listeyi toplantı sonrası elle tamamlar. |
 | CSV Excel'de tek sütunda açılıyor | Excel → Veri → Metinden/CSV'den → ayırıcı: **noktalı virgül**. |
 
 ## Kişisel verilerin korunması (KVKK)
@@ -111,17 +113,19 @@ SUPABASE_ANON_KEY: "eyJhbGciOi...",
 - Veriler yalnızca `admins` tablosundaki yöneticiler tarafından görülebilir (Row Level Security).
 - Toplantı tamamlanıp liste alındıktan sonra, panelden **Toplantıyı Sil** ile tüm kişisel veriler kalıcı olarak silinebilir.
 
-## Dosya yapısı
+## Dosya yapısı (tüm dosyalar aynı klasörde)
 
 ```
-index.html          Katılımcı yoklama sayfası (QR bu sayfayı açar)
-admin.html          Yönetim paneli
-css/style.css       Tasarım
-js/config.js        ← Supabase bilgileri ve başlık metni
-js/common.js        Ortak fonksiyonlar, İstanbul ilçeleri
-js/katilim.js       Katılımcı sayfası işlemleri
-js/admin.js         Yönetim paneli işlemleri
-vendor/             Supabase ve QR kod kütüphaneleri (internetten ek dosya çekilmez)
-assets/             ← Logolar (logo-sol.png, logo-sag.png)
-supabase/schema.sql ← Veritabanı kurulum betiği (1 kez çalıştırılır)
+index.html     Katılımcı yoklama sayfası (QR bu sayfayı açar)
+admin.html     Yönetim paneli
+style.css      Tasarım
+config.js      ← Supabase bilgileri ve başlık metni
+common.js      Ortak fonksiyonlar, İstanbul ilçeleri
+katilim.js     Katılımcı sayfası işlemleri
+admin.js       Yönetim paneli işlemleri
+supabase.js    Supabase kütüphanesi
+qrcode.js      QR kod kütüphanesi
+logo-sol.png   ← Sol logo (siz ekleyeceksiniz)
+logo-sag.png   ← Sağ logo (siz ekleyeceksiniz)
+schema.sql     Veritabanı kurulum betiği (Supabase'de 1 kez çalıştırılır; siteye yüklenmesi gerekmez)
 ```

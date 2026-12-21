@@ -51,6 +51,12 @@ create table if not exists public.attendance (
 
 create index if not exists attendance_meeting_idx on public.attendance (meeting_id, created_at desc);
 
+-- AYNI CİHAZ (tarayıcı) AYNI TOPLANTIYA BİRDEN FAZLA KAYIT YAPAMAZ
+-- (eski kurulumlar için sütun sonradan eklenir)
+alter table public.attendance add column if not exists device_id text;
+create unique index if not exists attendance_meeting_device_unique
+  on public.attendance (meeting_id, device_id) where device_id is not null;
+
 -- ---------------------------------------------------------------------
 -- 2) YARDIMCI FONKSİYONLAR
 -- ---------------------------------------------------------------------
@@ -140,8 +146,9 @@ $$;
 --   * toplantı aktif mi, tarih bugün mü, saat aralığında mı
 --   * telefon numarası geçerli mi
 --   * katılımcı belirlenen mesafe içinde mi
---   * aynı telefon numarası daha önce kayıt olmuş mu
+--   * aynı telefon numarası / aynı cihaz daha önce kayıt olmuş mu
 drop function if exists public.submit_attendance(uuid, text, text, text, text, double precision, double precision, double precision, text);
+drop function if exists public.submit_attendance(uuid, text, text, text, text, double precision, double precision, double precision, text, text);
 create or replace function public.submit_attendance(
   p_meeting_id uuid,
   p_full_name  text,
@@ -151,7 +158,8 @@ create or replace function public.submit_attendance(
   p_lat        double precision,
   p_lng        double precision,
   p_accuracy   double precision default null,
-  p_user_agent text default null
+  p_user_agent text default null,
+  p_device_id  text default null
 )
 returns json
 language plpgsql volatile security definer
@@ -166,6 +174,8 @@ declare
   v_school text := btrim(regexp_replace(coalesce(p_school, ''), '\s+', ' ', 'g'));
   v_dist   double precision;
   v_id     bigint;
+  v_device text := nullif(left(btrim(coalesce(p_device_id, '')), 64), '');
+  v_constraint text;
 begin
   select * into m from public.meetings where id = p_meeting_id;
   if not found then
@@ -217,14 +227,32 @@ begin
                  || ' (izin verilen: ' || m.radius_m || ' m).');
   end if;
 
-  -- Kayıt (aynı telefon numarası ikinci kez kaydedilemez)
+  -- Cihaz kodu zorunlu (uygulama her tarayıcıda otomatik üretir)
+  if v_device is null or length(v_device) < 16 then
+    return json_build_object('ok', false, 'code', 'no_device',
+      'message', 'Cihaz bilgisi alınamadı. Lütfen sayfayı yenileyip tekrar deneyin.');
+  end if;
+
+  -- Önce telefon numarası (kişi kendi telefonundan tekrar denerse bu mesajı görsün)
+  if exists (select 1 from public.attendance where meeting_id = m.id and phone = v_phone) then
+    return json_build_object('ok', false, 'code', 'duplicate',
+      'message', 'Bu telefon numarası ile bu toplantı için daha önce yoklama kaydı yapılmıştır.');
+  end if;
+
+  -- Kayıt (aynı telefon numarası veya aynı cihaz ikinci kez kaydedilemez)
   begin
     insert into public.attendance (meeting_id, full_name, phone, district, school,
-                                   latitude, longitude, accuracy_m, distance_m, user_agent)
+                                   latitude, longitude, accuracy_m, distance_m, user_agent, device_id)
     values (m.id, v_name, v_phone, nullif(btrim(coalesce(p_district, '')), ''), v_school,
-            p_lat, p_lng, p_accuracy, round(v_dist::numeric, 1), left(p_user_agent, 300))
+            p_lat, p_lng, p_accuracy, round(v_dist::numeric, 1), left(p_user_agent, 300), v_device)
     returning id into v_id;
   exception when unique_violation then
+    get stacked diagnostics v_constraint = constraint_name;
+    if v_constraint = 'attendance_meeting_device_unique' then
+      return json_build_object('ok', false, 'code', 'device_used',
+        'message', 'Bu cihazdan bu toplantı için daha önce yoklama kaydı yapılmıştır. '
+                   || 'Her katılımcı yoklamayı kendi telefonundan vermelidir.');
+    end if;
     return json_build_object('ok', false, 'code', 'duplicate',
       'message', 'Bu telefon numarası ile bu toplantı için daha önce yoklama kaydı yapılmıştır.');
   end;
@@ -234,10 +262,18 @@ begin
 end;
 $$;
 
--- Yetkiler
-revoke all on function public.submit_attendance(uuid, text, text, text, text, double precision, double precision, double precision, text) from public;
+-- Tablo yetkileri (yeni Supabase projeleri bunları otomatik vermez).
+-- Giriş yapmış kullanıcıya verilir; hangi satırları görebileceğini yukarıdaki
+-- RLS kuralları belirler (admins tablosunda olmayan hiçbir şey göremez).
+grant usage on schema public to anon, authenticated;
+grant select on public.admins to authenticated;
+grant select, insert, update, delete on public.meetings to authenticated;
+grant select, delete on public.attendance to authenticated;
+
+-- Fonksiyon yetkileri
+revoke all on function public.submit_attendance(uuid, text, text, text, text, double precision, double precision, double precision, text, text) from public;
 revoke all on function public.get_meeting_public(uuid) from public;
-grant execute on function public.submit_attendance(uuid, text, text, text, text, double precision, double precision, double precision, text) to anon, authenticated;
+grant execute on function public.submit_attendance(uuid, text, text, text, text, double precision, double precision, double precision, text, text) to anon, authenticated;
 grant execute on function public.get_meeting_public(uuid) to anon, authenticated;
 grant execute on function public.is_admin() to authenticated;
 
