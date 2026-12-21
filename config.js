@@ -7,8 +7,8 @@
 //  ÖNEMLİ: "service_role" anahtarını ASLA buraya yazmayın.
 // =====================================================================
 window.APP_CONFIG = {
-  SUPABASE_URL: "https://PROJE-KODUNUZ.supabase.co",
-  SUPABASE_ANON_KEY: "BURAYA-ANON-PUBLIC-ANAHTARINIZI-YAPISTIRIN",
+  SUPABASE_URL: "https://tvtispoyvfecewvetrug.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_KOTv9fuARnmHCb8_s4NeDw_0PUFzTAM",
 
   // Başlıkta görünen kurum adı
   KURUM_UST: "İSTANBUL İL MİLLİ EĞİTİM MÜDÜRLÜĞÜ",
